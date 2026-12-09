@@ -4,7 +4,16 @@
 > instructions before submitting.
 
 ## 1. What I changed
-<!-- Grouped by task: bugs fixed and features implemented (component + template). -->
+
+* Task 1:
+    - FAILED test 1 : fixed a bug in the change request preview where an item showed as *unchanged* even when its quantity changed.
+
+    The frontend was only comparing unit prices, so i updated it to compare quantities too. Now, for the same SKU, a change in either price or quantity marks the item as changed, so reviewers can see whats being proposed.
+
+    the change at : 
+        src/components/diff.util.ts
+        
+    - FAILED test 2 :
 
 -
 
