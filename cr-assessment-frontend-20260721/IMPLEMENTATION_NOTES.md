@@ -23,10 +23,15 @@
 -
 
 ## 2. Component & state model
-<!-- The screens, the view-state each component exposes, and how data flows from the mock API into the
-template. -->
 
--
+- The list page shows change requests for the current user.
+
+- The detail page shows one request with its changes and approval history.
+
+- Each page asks API for data and stores the result in its view state so that the HTML knows what to show.
+
+- While the page wait, HTML reads that state to show a loading message until data is displayed, and if the request fails, it shows an error., or show no requests message when there no requests.
+
 
 ## 3. Invariants I keep
 <!-- Which properties the UI guarantees, and where in the component/template each is enforced. -->
