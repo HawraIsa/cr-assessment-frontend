@@ -12,8 +12,13 @@
 
     the change at : 
         src/components/diff.util.ts
-        
-    - FAILED test 2 :
+
+    - FAILED test 2 : the page showed *Aprrove* button to read-only users because it only checked whether the request was waiting for approval. 
+
+    I added a permission check(after importing the permission policy), so that the button is disabled for any other user than the approver who have approval permission.
+
+    the change at : 
+        src/components/cr-detail/cr-detail.component.ts
 
 -
 
