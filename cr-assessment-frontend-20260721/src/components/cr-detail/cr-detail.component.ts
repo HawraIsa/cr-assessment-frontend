@@ -87,7 +87,7 @@ export class CrDetailComponent implements OnChanges {
 	}
 
 	get canReject(): boolean {
-		return this.detail?.status === 'PENDING_APPROVAL';
+		return this.canApprove; // just use the function of canApprove since it already got the conditions needed
 	}
 
 	fmt(amount: number): string {
