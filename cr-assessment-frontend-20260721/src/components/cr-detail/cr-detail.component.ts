@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { CrApiService } from '../../api/cr-api.service';
@@ -9,6 +9,7 @@ import { computeDiff, DiffRow } from '../diff.util';
 import { formatMoney } from '../../common/money.util';
 /*Added*/
 import { canApprovePolicy } from '../../common/permissions';
+import { first } from 'rxjs';
 
 /**
  * Change Request DETAIL page: loads a CR and renders the diff/preview, the approval timeline, and
@@ -20,8 +21,8 @@ import { canApprovePolicy } from '../../common/permissions';
 	standalone: true,
 	imports: [CommonModule, ReactiveFormsModule],
 	templateUrl: './cr-detail.component.html',
-})
-export class CrDetailComponent implements OnInit {
+}) // changed onInit to onChanges
+export class CrDetailComponent implements OnChanges {
 	@Input() id!: string;
 
 	state: ViewState<CrDetail> = idle();
@@ -32,7 +33,8 @@ export class CrDetailComponent implements OnInit {
 
 	constructor(private readonly api: CrApiService, private readonly session: SessionService) {}
 
-	ngOnInit(): void {
+	// this was ngOnInit
+	ngOnChanges(): void {
 		void this.load();
 	}
 
@@ -58,7 +60,24 @@ export class CrDetailComponent implements OnInit {
 	/** Approval timeline, oldest-first. */
 	get timeline(): TimelineEntry[] {
 		// TODO: return the audit entries ordered chronologically (oldest first).
-		return this.detail?.audit ?? [];
+		// get request history, or an empty list while it loads 
+		const entries = this.detail?.audit ?? [];
+
+		// copy the list so that the original list doesnt change
+		const sortedEntries = [...entries];
+
+		// put the oldest event first(compare two events at a time)
+		return sortedEntries.sort((first, second) => {
+			// turn both whole dates into numbers so i can compare them
+			const firstTime = Date.parse(first.at);
+			const secondTime = Date.parse(second.at);
+
+			// put the earlier event first
+			// if it gives a positive num => put first after second
+			// if it gives a negative num => put first before second
+			return firstTime - secondTime;
+		});
+		//return this.detail?.audit ?? [];
 	}
 
 	/** Whether the current user may approve the loaded CR. */
