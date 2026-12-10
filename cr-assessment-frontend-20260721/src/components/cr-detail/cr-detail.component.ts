@@ -139,8 +139,42 @@ export class CrDetailComponent implements OnChanges {
 	}
 
 	async reject(): Promise<void> {
-		// TODO: require a valid rejectControl, then perform the reject action through the API and
+		// require a valid rejectControl, then perform the reject action through the API and
 		//       reflect the outcome in the view.
-		throw new Error('reject() not implemented');
+
+		// stop if user can't reject, or a dicision is already sent or reason is missing
+		if (!this.canReject || this.submitting || this.rejectControl.invalid) {
+			return; // leave without calling api
+		}
+
+		// else, remember which request the user is rejecting
+		const id = this.id;
+		// remove spaces at start & end
+		const reason = this.rejectControl.value.trim();
+		// disable action btns while waiting and clearany errs since last attempt
+		this.submitting = true;
+		this.actionError = undefined;
+
+		try { // wait for updatde request
+			const updated = await this.api.reject(
+				this.session.user, // who is rejecting it
+				id, // which request is rejected
+				new Date().toISOString(), // when its rejected
+				reason, // and why
+			);
+
+			if (this.id === id) { // if user still has open request
+				this.state = { // show updated request
+					status: 'loaded', data: updated
+				};
+				this.rejectControl.reset(); // clear reason box after seccess
+			}
+		} catch (err) { // if api fails
+			if (this.id === id) {
+				this.actionError = (err as Error).message;
+			}
+		} finally { // run this at the end to stop waiting
+			this.submitting = false;
+		}
 	}
 }
