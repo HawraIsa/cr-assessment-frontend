@@ -9,7 +9,7 @@ import { computeDiff, DiffRow } from '../diff.util';
 import { formatMoney } from '../../common/money.util';
 /*Added*/
 import { canApprovePolicy } from '../../common/permissions';
-import { first } from 'rxjs';
+import { catchError, first } from 'rxjs';
 
 /**
  * Change Request DETAIL page: loads a CR and renders the diff/preview, the approval timeline, and
@@ -42,7 +42,7 @@ export class CrDetailComponent implements OnChanges {
 		],
 	});
 
-	constructor(private readonly api: CrApiService, private readonly session: SessionService) {}
+	constructor(private readonly api: CrApiService, private readonly session: SessionService) { }
 
 	// this was ngOnInit
 	ngOnChanges(): void {
@@ -106,8 +106,36 @@ export class CrDetailComponent implements OnChanges {
 	}
 
 	async approve(): Promise<void> {
-		// TODO: perform the approve action through the API and reflect the outcome in the view.
-		throw new Error('approve() not implemented');
+		// perform the approve action through the API and reflect the outcome in the view.
+		// stop if approval isnt allowed or a dicision already sent
+		if (!this.canApprove || this.submitting) {
+			return;
+		}
+
+		//else..
+		const id = this.id;
+		this.submitting = true;
+		this.actionError = undefined;
+
+		try {
+			// send user decision + current time
+			const updated = await this.api.approve(this.session.user, id, new Date().toISOString());
+
+			// show updated request if reviewer is still looking at it
+			if (this.id === id) {
+				this.state = {
+					status: 'loaded', data: updated
+				};
+			}
+		} catch (err) {
+			// show the err on the request where the action started
+			if (this.id === id) {
+				this.actionError = (err as Error).message;
+			}
+		} finally {
+			// stop showing the busy state whether the call worked or failed
+			this.submitting = false;
+		}
 	}
 
 	async reject(): Promise<void> {
