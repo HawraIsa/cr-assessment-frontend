@@ -31,4 +31,15 @@ describe('CrDetailComponent', () => {
 		const approveBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__approve');
 		expect(approveBtn.disabled).toBe(true);
 	});
+
+	// // check that CR-1 shows the changed item and the correct totals
+	// it('shows the changed item and totals for CR-1'), async () => {
+	// 	// open cr-1 as the approver
+	// 	const fixture = await render(users.approver, 'CR-1');
+
+	// 	// find the row marked as changed and check that it shows SKU-A.
+	// 	const changedRow = fixture.nativeElement.querySelector('[data-kind="changed"]');
+	// 	expect(changedRow?.textContent).toContain('SKU-A');
+
+	// }
 });
