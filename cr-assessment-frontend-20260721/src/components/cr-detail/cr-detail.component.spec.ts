@@ -20,6 +20,7 @@ async function render(user: ReqUser, id: string): Promise<ComponentFixture<CrDet
 	return fixture;
 }
 
+// needs editing because the buttons are now hidden not disabled
 describe('CrDetailComponent', () => {
 	it('loads and renders the change request title', async () => {
 		const fixture = await render(users.approver, 'CR-1');
